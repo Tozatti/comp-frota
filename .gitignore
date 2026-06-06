@@ -10,6 +10,11 @@
 ANP/_sample*
 ANP/_test*
 
+# Logs e cache
+*.log
+__pycache__/
+*.pyc
+
 # Windows
 Thumbs.db
 Desktop.ini
