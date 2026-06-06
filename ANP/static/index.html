@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ANP • Painel de Preços — Diesel S-10 Curitiba — by URBS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Epilogue:ital,wght@0,300..800;1,300..800&family=JetBrains+Mono:wght@400;500;700&family=Literata:opsz,wght@7..72,300;7..72,400;7..72,500;7..72,700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+<style>
+:root {
+  --bg: #0c1015;
+  --bg-card: #141a22;
+  --bg-card-hover: #1a2230;
+  --border: #1e293b;
+  --text: #e8edf5;
+  --text-dim: #7b8ba3;
+  --accent: #f5a623;
+  --accent-glow: rgba(245, 166, 35, 0.15);
+  --green: #00bfa5;
+  --green-dim: rgba(0, 191, 165, 0.1);
+  --red: #ff6b6b;
+  --radius: 12px;
+  --font-display: 'Epilogue', sans-serif;
+  --font-body: 'Literata', Georgia, serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-weight: 300;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+.header {
+  border-bottom: 1px solid var(--border);
+  padding: 20px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.header-left { display: flex; align-items: center; gap: 16px; }
+.logo {
+  width: 40px; height: 40px;
+  border: 2px solid var(--accent);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display); font-weight: 800; font-size: 14px;
+  color: var(--accent); letter-spacing: 1px; flex-shrink: 0;
+}
+.logo-urbs {
+  width: 38px; height: 38px; object-fit: contain; flex-shrink: 0;
+  opacity: 0.9;
+}
+.header h1 {
+  font-family: var(--font-display); font-weight: 400; font-size: 18px;
+  letter-spacing: 0.5px; color: var(--text);
+}
+.header h1 span { color: var(--text-dim); font-weight: 300; }
+.header-info {
+  font-family: var(--font-mono); font-size: 12px; color: var(--text-dim); text-align: right;
+}
+.header-info .dot {
+  display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+  background: var(--green); margin-right: 6px;
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+@keyframes pulse-dot { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+.container { max-width: 1200px; margin: 0 auto; padding: 32px 24px; }
+
+.hero {
+  background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 40px 40px 36px; margin-bottom: 24px; position: relative; overflow: hidden;
+}
+.hero::before {
+  content: ''; position: absolute; top: -50%; right: -20%; width: 400px; height: 400px;
+  background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero-label {
+  font-family: var(--font-display); font-size: 13px; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 2px; color: var(--text-dim); margin-bottom: 8px;
+}
+.hero-row { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.hero-price {
+  font-family: var(--font-mono); font-size: 68px; font-weight: 700;
+  color: var(--accent); line-height: 1; letter-spacing: -2px;
+}
+.hero-price .currency { font-size: 28px; font-weight: 400; color: var(--text-dim); margin-right: 4px; letter-spacing: 0; }
+.hero-period { font-family: var(--font-display); font-size: 15px; color: var(--text-dim); margin-top: 8px; }
+.hero-meta { display: flex; gap: 32px; margin-top: 24px; flex-wrap: wrap; }
+.hero-meta-item .label {
+  font-family: var(--font-display); font-size: 11px;
+  text-transform: uppercase; letter-spacing: 1.5px; color: var(--text-dim);
+}
+.hero-meta-item .value {
+  font-family: var(--font-mono); font-size: 22px; font-weight: 500; color: var(--text); margin-top: 2px;
+}
+
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+@media (max-width:768px){.grid-3{grid-template-columns:1fr}}
+.card {
+  background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 24px; transition: border-color .2s, background .2s;
+}
+.card:hover { background: var(--bg-card-hover); }
+.card-label {
+  font-family: var(--font-display); font-size: 11px;
+  text-transform: uppercase; letter-spacing: 1.5px; color: var(--text-dim); margin-bottom: 6px;
+}
+.card-value { font-family: var(--font-mono); font-size: 28px; font-weight: 500; color: var(--text); }
+.card-value.small { font-size: 20px; }
+.card-desc { font-size: 13px; color: var(--text-dim); margin-top: 4px; }
+
+.chart-card {
+  background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 28px; margin-bottom: 24px;
+}
+.chart-header { margin-bottom: 20px; }
+.chart-header-top {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 14px;
+}
+.chart-header-top h2 { font-family: var(--font-display); font-size: 16px; font-weight: 400; color: var(--text); }
+
+.view-toggle {
+  display: flex; gap: 4px;
+  background: var(--bg); border-radius: 8px; padding: 3px;
+  border: 1px solid var(--border);
+}
+.view-toggle button {
+  font-family: var(--font-display); font-size: 12px; font-weight: 500;
+  padding: 6px 16px; border-radius: 6px; border: none;
+  background: transparent; color: var(--text-dim); cursor: pointer;
+  transition: all .25s; letter-spacing: 0.3px;
+}
+.view-toggle button:hover { color: var(--text); }
+.view-toggle button.active {
+  background: var(--accent); color: #000; box-shadow: 0 1px 8px rgba(245,166,35,0.25);
+}
+
+.chart-filters { display: flex; gap: 6px; flex-wrap: wrap; }
+.chart-filters button {
+  font-family: var(--font-mono); font-size: 11px;
+  padding: 5px 12px; border-radius: 6px; border: 1px solid var(--border);
+  background: transparent; color: var(--text-dim); cursor: pointer; transition: all .2s;
+}
+.chart-filters button:hover { color: var(--text); border-color: var(--text-dim); }
+.chart-filters button.active { background: var(--accent); color: #000; border-color: var(--accent); }
+
+.chart-wrapper { position: relative; height: 320px; }
+
+.table-card {
+  background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden;
+}
+.table-header {
+  padding: 20px 24px; border-bottom: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.table-header h2 { font-family: var(--font-display); font-size: 15px; font-weight: 400; }
+.table-header span { font-family: var(--font-mono); font-size: 12px; color: var(--text-dim); }
+table { width: 100%; border-collapse: collapse; }
+thead th {
+  font-family: var(--font-display); font-size: 10px; text-transform: uppercase;
+  letter-spacing: 1.5px; color: var(--text-dim); padding: 12px 24px;
+  text-align: left; border-bottom: 1px solid var(--border); font-weight: 400;
+}
+tbody td {
+  font-family: var(--font-mono); font-size: 13px; padding: 12px 24px;
+  border-bottom: 1px solid rgba(30,41,59,.5); color: var(--text);
+}
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: var(--bg-card-hover); }
+.price-up { color: var(--red); }
+.price-down { color: var(--green); }
+.price-stable { color: var(--text); }
+
+.loading, .error-state {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; padding: 80px 20px; text-align: center;
+}
+.spinner {
+  width: 32px; height: 32px;
+  border: 3px solid var(--border); border-top-color: var(--accent);
+  border-radius: 50%; animation: spin .8s linear infinite; margin-bottom: 16px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.error-state .icon { font-size: 40px; margin-bottom: 12px; }
+.error-state h3 { font-family: var(--font-display); font-weight: 400; color: var(--text); margin-bottom: 4px; }
+.error-state p { color: var(--text-dim); font-size: 14px; }
+
+.footer {
+  text-align: center; padding: 32px 24px; font-size: 12px;
+  color: var(--text-dim); border-top: 1px solid var(--border); margin-top: 24px;
+}
+.footer a { color: var(--text); text-decoration: none; }
+.footer a:hover { color: var(--accent); }
+
+@media (max-width:640px) {
+  .header { padding: 16px; }
+  .header h1 { font-size: 15px; }
+  .container { padding: 16px; }
+  .hero { padding: 24px 20px; }
+  .hero-price { font-size: 44px; }
+  .hero-price .currency { font-size: 20px; }
+  .hero-meta { gap: 16px; }
+  .hero-meta-item .value { font-size: 18px; }
+  .grid-3 { gap: 12px; }
+  .card-value { font-size: 22px; }
+  .chart-wrapper { height: 220px; }
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-left">
+    <div class="logo">ANP</div>
+    <img src="/static/logo-urbs-branca.png" alt="URBS" class="logo-urbs">
+    <h1>Painel de Preços <span>/ Diesel S-10 — by URBS</span></h1>
+  </div>
+  <div class="header-info">
+    <span class="dot"></span><span id="statusText">Carregando...</span>
+    <br><span id="updateTime"></span>
+  </div>
+</header>
+
+<div class="container">
+  <div id="heroSection" class="hero" style="display:none">
+    <div class="hero-label">Preço Médio — Última Semana</div>
+    <div class="hero-row">
+      <div class="hero-price"><span class="currency">R$</span><span id="latestPrice">—</span></div>
+    </div>
+    <div class="hero-period" id="latestPeriod"></div>
+    <div class="hero-meta">
+      <div class="hero-meta-item"><div class="label">Mínimo</div><div class="value" id="latestMin">—</div></div>
+      <div class="hero-meta-item"><div class="label">Máximo</div><div class="value" id="latestMax">—</div></div>
+      <div class="hero-meta-item"><div class="label">Postos</div><div class="value" id="latestPostos">—</div></div>
+      <div class="hero-meta-item"><div class="label">Coletas</div><div class="value" id="latestColetas">—</div></div>
+    </div>
+  </div>
+
+  <div class="grid-3" id="metricsGrid" style="display:none">
+    <div class="card">
+      <div class="card-label">Variação Semanal</div>
+      <div class="card-value small" id="variationCard">—</div>
+      <div class="card-desc" id="variationDesc">em relação à semana anterior</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Média Mensal</div>
+      <div class="card-value small" id="monthlyAvgCard">—</div>
+      <div class="card-desc" id="monthlyAvgPeriod">preço médio do mês vigente</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Mínima do Ano</div>
+      <div class="card-value small" id="yearMin">—</div>
+      <div class="card-desc" id="yearMinDate"></div>
+    </div>
+  </div>
+
+  <div class="chart-card" id="chartCard" style="display:none">
+    <div class="chart-header">
+      <div class="chart-header-top">
+        <h2 id="chartTitle">Histórico de Preços</h2>
+        <div class="view-toggle">
+          <button data-view="weekly" class="active">Semanal</button>
+          <button data-view="monthly">Mensal</button>
+        </div>
+      </div>
+      <div class="chart-filters" id="chartFilters"></div>
+    </div>
+    <div class="chart-wrapper">
+      <canvas id="priceChart"></canvas>
+    </div>
+  </div>
+
+  <div class="table-card" id="tableCard" style="display:none">
+    <div class="table-header">
+      <h2 id="tableTitle">Últimas Semanas</h2>
+      <span id="tableCount"></span>
+    </div>
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr id="tableHead"></tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="loadingState" class="loading">
+    <div class="spinner"></div>
+    <p style="color:var(--text-dim);font-size:14px">Buscando dados da ANP...</p>
+  </div>
+  <div id="errorState" class="error-state" style="display:none">
+    <div class="icon">⚠</div>
+    <h3>Dados Indisponíveis</h3>
+    <p>Não foi possível obter os preços da ANP no momento.</p>
+  </div>
+</div>
+
+<footer class="footer">
+  <p>Dados: <a href="https://www.gov.br/anp" target="_blank" rel="noopener">Agência Nacional do Petróleo, Gás Natural e Biocombustíveis</a> — <a href="/docs" target="_blank">API</a></p>
+</footer>
+
+<script>
+Chart.register(ChartDataLabels);
+const API_BASE = '';
+let fullHistory = [];
+let chartInstance = null;
+let currentView = 'weekly';
+let currentRange = '1Y';
+
+function aggregateMonthly(registros) {
+  const map = {};
+  registros.forEach(r => {
+    const d = new Date(r.data_inicio);
+    const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+    if (!map[key]) map[key] = { sum:0, count:0, min:Infinity, max:-Infinity, weeks:0 };
+    map[key].sum += r.preco_medio;
+    map[key].count += 1;
+    map[key].weeks += 1;
+    if (r.preco_minimo < map[key].min) map[key].min = r.preco_minimo;
+    if (r.preco_maximo > map[key].max) map[key].max = r.preco_maximo;
+  });
+  return Object.entries(map)
+    .map(([k,v]) => ({ mes: k, label: formatMonthLabel(k), preco_medio: v.sum/v.count, preco_minimo: v.min, preco_maximo: v.max, semanas: v.weeks }))
+    .sort((a,b) => a.mes.localeCompare(b.mes));
+}
+
+function formatMonthLabel(key) {
+  const [y,m] = key.split('-');
+  const months = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+  return `${months[parseInt(m)-1]}/${y}`;
+}
+
+function getMonthDate(key) {
+  const [y,m] = key.split('-');
+  return new Date(parseInt(y), parseInt(m)-1, 1);
+}
+
+async function carregar() {
+  try {
+    const [ultimaRes, historicoRes] = await Promise.all([
+      fetch(`${API_BASE}/api/v1/diesel/curitiba/ultima`).then(r=>r.ok?r.json():Promise.reject()),
+      fetch(`${API_BASE}/api/v1/diesel/curitiba/tudo`).then(r=>r.ok?r.json():Promise.reject())
+    ]);
+    fullHistory = historicoRes.registros || [];
+    preencherUltima(ultimaRes);
+    preencherMetricas(ultimaRes);
+    setView('weekly');
+    mostrar();
+  } catch (err) {
+    document.getElementById('loadingState').style.display = 'none';
+    document.getElementById('errorState').style.display = 'flex';
+    document.getElementById('statusText').textContent = 'Offline';
+    document.getElementById('statusText').style.color = 'var(--red)';
+  }
+}
+
+function preencherUltima(d) {
+  document.getElementById('latestPrice').textContent = d.preco_medio.toFixed(2);
+  document.getElementById('latestPeriod').textContent = d.periodo;
+  document.getElementById('latestMin').textContent = `R$ ${d.preco_minimo.toFixed(2)}`;
+  document.getElementById('latestMax').textContent = `R$ ${d.preco_maximo.toFixed(2)}`;
+  document.getElementById('latestPostos').textContent = d.total_postes;
+  document.getElementById('latestColetas').textContent = d.total_coletas;
+  document.getElementById('statusText').textContent = 'Online';
+  document.getElementById('updateTime').textContent = `Atualizado em ${d.atualizado_em}`;
+}
+
+function preencherMetricas(ultima) {
+  const sorted = [...fullHistory].sort((a,b)=>new Date(b.data_inicio)-new Date(a.data_inicio));
+  if (sorted.length > 1) {
+    const diff = ultima.preco_medio - sorted[1].preco_medio;
+    const pct = diff / sorted[1].preco_medio * 100;
+    const el = document.getElementById('variationCard');
+    el.textContent = `${pct>=0?'+':''}${pct.toFixed(2)}%`;
+    el.style.color = pct>0.5?'var(--red)':pct<-0.5?'var(--green)':'var(--text)';
+    document.getElementById('variationDesc').textContent =
+      pct>0?`aumento de R$ ${diff.toFixed(2)} em relação à semana anterior`:
+      pct<0?`queda de R$ ${Math.abs(diff).toFixed(2)} em relação à semana anterior`:
+      'estável em relação à semana anterior';
+  }
+  const monthly = aggregateMonthly(fullHistory);
+  if (monthly.length) {
+    const ultimoMes = monthly[monthly.length-1];
+    document.getElementById('monthlyAvgCard').textContent = `R$ ${ultimoMes.preco_medio.toFixed(2)}`;
+    document.getElementById('monthlyAvgPeriod').textContent = `${ultimoMes.label} — ${ultimoMes.semanas} semanas`;
+  }
+  const thisYear = sorted.filter(r=>r.data_inicio.startsWith(new Date().getFullYear().toString()));
+  if (thisYear.length) {
+    const min = thisYear.reduce((a,b)=>a.preco_medio<b.preco_medio?a:b);
+    document.getElementById('yearMin').textContent = `R$ ${min.preco_medio.toFixed(2)}`;
+    document.getElementById('yearMinDate').textContent = min.periodo;
+  }
+}
+
+function filterWeekly(range) {
+  if (range==='ALL') return [...fullHistory].reverse();
+  const now = new Date();
+  const msMap = {'1M':30,'3M':90,'6M':180,'1Y':365};
+  const cutoff = new Date(now.getTime() - (msMap[range]||30)*86400000);
+  return fullHistory.filter(r=>new Date(r.data_inicio)>=cutoff).reverse();
+}
+
+function filterMonthly(range, monthly) {
+  if (range==='ALL') return monthly;
+  const now = new Date();
+  const msMap = {'6M':180,'1Y':365,'3Y':1095,'5Y':1825};
+  const cutoff = new Date(now.getTime() - (msMap[range]||365)*86400000);
+  return monthly.filter(r=>getMonthDate(r.mes)>=cutoff);
+}
+
+function setView(view) {
+  currentView = view;
+  currentRange = view==='weekly' ? '1Y' : '1Y';
+  renderFilters(view);
+  if (view==='weekly') renderWeeklyChart(currentRange);
+  else renderMonthlyChart(currentRange);
+  renderTable(view);
+}
+
+function renderFilters(view) {
+  const container = document.getElementById('chartFilters');
+  if (view==='weekly') {
+    container.innerHTML = ['1M','3M','6M','1Y','ALL']
+      .map(r=>`<button data-range="${r}"${r===currentRange?' class="active"':''}>${r==='ALL'?'Tudo':r}</button>`)
+      .join('');
+  } else {
+    container.innerHTML = ['6M','1Y','3Y','5Y','ALL']
+      .map(r=>`<button data-range="${r}"${r===currentRange?' class="active"':''}>${r==='ALL'?'Tudo':r.replace('Y','A').replace('M','M')}</button>`)
+      .join('');
+  }
+  container.querySelectorAll('button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      container.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      currentRange = btn.dataset.range;
+      if (currentView==='weekly') renderWeeklyChart(currentRange);
+      else renderMonthlyChart(currentRange);
+    });
+  });
+}
+
+function renderWeeklyChart(range) {
+  const data = filterWeekly(range);
+  if (chartInstance) chartInstance.destroy();
+  document.getElementById('chartTitle').textContent = 'Preço Semanal';
+  const ctx = document.getElementById('priceChart');
+  chartInstance = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: data.map(r => {
+        const d = new Date(r.data_inicio);
+        return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'2-digit'});
+      }),
+      datasets: [{
+        label: 'Preço Médio',
+        data: data.map(r => r.preco_medio),
+        borderColor: '#f5a623',
+        backgroundColor: (ctx) => {
+          const g = ctx.chart.ctx.createLinearGradient(0,0,0,350);
+          g.addColorStop(0,'rgba(245,166,35,0.18)');
+          g.addColorStop(1,'rgba(245,166,35,0)');
+          return g;
+        },
+        fill: true, tension: 0.3,
+        pointRadius: data.length>60?0:3, pointHoverRadius: 5,
+        pointBackgroundColor: '#f5a623', pointBorderColor: '#0c1015', pointBorderWidth: 2,
+        borderWidth: 2,
+      }]
+    },
+    options: {
+      ...chartOpts(data),
+      plugins: { ...chartOpts(data).plugins, datalabels: { display: false } }
+    }
+  });
+  renderTable('weekly');
+}
+
+function renderMonthlyChart(range) {
+  const monthly = aggregateMonthly(fullHistory);
+  const data = filterMonthly(range, monthly);
+  if (chartInstance) chartInstance.destroy();
+  document.getElementById('chartTitle').textContent = 'Média Mensal';
+  const ctx = document.getElementById('priceChart');
+  chartInstance = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: data.map(r => r.label),
+      datasets: [{
+        label: 'Preço Médio Mensal',
+        data: data.map(r => r.preco_medio),
+        backgroundColor: (ctx) => {
+          const val = ctx.parsed?._stacks?.y?.[0] ?? ctx.parsed?.y ?? 0;
+          const min = Math.min(...data.map(d=>d.preco_medio));
+          const max = Math.max(...data.map(d=>d.preco_medio));
+          const t = max===min ? 0.5 : (val-min)/(max-min);
+          const g = ctx.chart.ctx.createLinearGradient(0,300,0,0);
+          g.addColorStop(0, `rgba(0,191,165,${0.3+t*0.5})`);
+          g.addColorStop(1, `rgba(0,191,165,${0.5+t*0.5})`);
+          return g;
+        },
+        borderRadius: 4,
+        borderSkipped: false,
+        borderColor: '#00bfa5',
+        borderWidth: 1,
+      }]
+    },
+    options: {
+      ...chartOpts(data),
+      plugins: {
+        ...chartOpts(data).plugins,
+        datalabels: {
+          color: '#e8edf5',
+          anchor: 'end',
+          align: 'end',
+          offset: 2,
+          font: { family: 'JetBrains Mono', size: 10, weight: '500' },
+          formatter: (v) => `R$${v.toFixed(2)}`,
+        },
+        tooltip: {
+          ...chartOpts(data).plugins.tooltip,
+          callbacks: {
+            title: (items) => items[0].label,
+            label: (ctx) => {
+              const r = data[ctx.dataIndex];
+              return [`Médio: R$ ${ctx.parsed.y.toFixed(2)}`,`Mín: R$ ${r.preco_minimo.toFixed(2)}`,`Máx: R$ ${r.preco_maximo.toFixed(2)}`,`Semanas: ${r.semanas}`];
+            }
+          }
+        }
+      }
+    }
+  });
+  renderTable('monthly');
+}
+
+function chartOpts(data) {
+  return {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: '#141a22',
+        titleFont: { family:'Epilogue', size:12 },
+        bodyFont: { family:'JetBrains Mono', size:12, weight:'500' },
+        borderColor: '#1e293b', borderWidth: 1, padding: 12,
+        callbacks: { label: (ctx) => `R$ ${ctx.parsed.y.toFixed(2)}` }
+      }
+    },
+    scales: {
+      x: {
+        ticks: { maxTicksLimit: 12, color:'#7b8ba3', font:{family:'JetBrains Mono',size:10} },
+        grid: { display: false },
+        type: 'category'
+      },
+      y: {
+        ticks: { color:'#7b8ba3', font:{family:'JetBrains Mono',size:10}, callback:(v)=>`R$${v.toFixed(2)}` },
+        grid: { color:'rgba(30,41,59,0.4)', drawBorder: false }
+      }
+    },
+    interaction: { intersect: false, mode: 'index' }
+  };
+}
+
+function renderTable(view) {
+  const head = document.getElementById('tableHead');
+  const body = document.getElementById('tableBody');
+  const title = document.getElementById('tableTitle');
+  const count = document.getElementById('tableCount');
+  if (view==='weekly') {
+    title.textContent = 'Últimas Semanas';
+    head.innerHTML = '<th>Período</th><th>Médio</th><th>Mínimo</th><th>Máximo</th><th>Postos</th><th>Coletas</th>';
+    const rows = fullHistory.slice(0,20);
+    body.innerHTML = rows.map((r,i) => {
+      const prev = rows[i+1];
+      let cls = 'price-stable';
+      if (prev) {
+        if (r.preco_medio > prev.preco_medio) cls = 'price-up';
+        else if (r.preco_medio < prev.preco_medio) cls = 'price-down';
+      }
+      return `<tr><td>${r.periodo}</td><td class="${cls}">R$ ${r.preco_medio.toFixed(2)}</td><td>R$ ${r.preco_minimo.toFixed(2)}</td><td>R$ ${r.preco_maximo.toFixed(2)}</td><td>${r.postes_pesquisados}</td><td>${r.coletas_realizadas}</td></tr>`;
+    }).join('');
+    count.textContent = `${rows.length} semanas`;
+  } else {
+    title.textContent = 'Médias Mensais';
+    head.innerHTML = '<th>Mês</th><th>Médio</th><th>Mínimo</th><th>Máximo</th><th>Semanas</th>';
+    const monthly = aggregateMonthly(fullHistory).reverse().slice(0,24);
+    body.innerHTML = monthly.map((r,i) => {
+      const prev = monthly[i+1];
+      let cls = 'price-stable';
+      if (prev) {
+        if (r.preco_medio > prev.preco_medio) cls = 'price-up';
+        else if (r.preco_medio < prev.preco_medio) cls = 'price-down';
+      }
+      return `<tr><td>${r.label}</td><td class="${cls}">R$ ${r.preco_medio.toFixed(2)}</td><td>R$ ${r.preco_minimo.toFixed(2)}</td><td>R$ ${r.preco_maximo.toFixed(2)}</td><td>${r.semanas}</td></tr>`;
+    }).join('');
+    count.textContent = `${monthly.length} meses`;
+  }
+}
+
+function mostrar() {
+  document.getElementById('loadingState').style.display = 'none';
+  document.getElementById('heroSection').style.display = 'block';
+  document.getElementById('metricsGrid').style.display = 'grid';
+  document.getElementById('chartCard').style.display = 'block';
+  document.getElementById('tableCard').style.display = 'block';
+}
+
+document.querySelectorAll('.view-toggle button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.view-toggle button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    setView(btn.dataset.view);
+  });
+});
+
+carregar();
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+# Ignorar tudo por padrão
+/*
+
+# Exceto estas pastas/arquivos
+!/ANP/
+!/Planos/
+!.gitignore
+
+# Dentro de ANP/, ignorar cache local
+ANP/_sample*
+ANP/_test*
+
+# Windows
+Thumbs.db
+Desktop.ini
